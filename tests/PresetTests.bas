@@ -60,6 +60,27 @@ Public Sub RunPresetChecks(ByVal reportPath As String)
     Check target.Borders(xlInsideVertical).LineStyle = xlNone And target.Borders(xlInsideHorizontal).LineStyle = xlNone, "light header removes inside borders", log
     Check target.Borders(xlEdgeTop).LineStyle = xlNone And target.Borders(xlEdgeBottom).LineStyle = xlNone, "light header removes top and bottom borders", log
     Check target.Borders(xlEdgeLeft).LineStyle = xlNone And target.Borders(xlEdgeRight).LineStyle = xlNone And target.Cells(1, 1).Value2 = "Header", "light header removes side borders and preserves text", log
+    Set target = sheet.Range("J1:K2"): target.Select
+    With target.Borders(xlEdgeTop)
+        .LineStyle = xlDouble
+        .Color = vbRed
+    End With
+    Application.Run "'SheetFreak.xlam'!SF_InsideHorizontal"
+    Check target.Borders(xlInsideHorizontal).LineStyle = xlContinuous, "horizontal adds row dividers", log
+    Check target.Borders(xlInsideVertical).LineStyle = xlNone, "horizontal leaves columns alone", log
+    target.Borders(xlInsideHorizontal).LineStyle = xlNone
+    Application.Run "'SheetFreak.xlam'!SF_InsideVertical"
+    Check target.Borders(xlInsideVertical).LineStyle = xlContinuous, "vertical adds column dividers", log
+    Check target.Borders(xlInsideHorizontal).LineStyle = xlNone, "vertical leaves rows alone", log
+    Application.Run "'SheetFreak.xlam'!SF_InsideBorders"
+    Check target.Borders(xlInsideHorizontal).LineStyle = xlContinuous And target.Borders(xlInsideVertical).LineStyle = xlContinuous, "inside adds both dividers", log
+    Check target.Borders(xlEdgeTop).Color = vbRed, "inside preserves existing outer border", log
+    Application.Run "'SheetFreak.xlam'!SF_WhiteBorders"
+    Check target.Cells(1, 1).Borders(xlEdgeBottom).Color = vbWhite And target.Cells(1, 2).Borders(xlEdgeBottom).Color = vbWhite And target.Borders(xlEdgeTop).Color = vbWhite, "mixed colors turn white", log
+    Check target.Borders(xlEdgeTop).LineStyle = xlDouble And target.Borders(xlEdgeBottom).LineStyle = xlNone, "white keeps line style and skips absent borders", log
+    Application.Run "'SheetFreak.xlam'!SF_BlackBorders"
+    Check target.Borders(xlEdgeBottom).LineStyle = xlNone, "black skips absent borders", log
+    Check target.Cells(1, 1).Borders(xlEdgeRight).Color = vbBlack And target.Cells(2, 1).Borders(xlEdgeRight).Color = vbBlack And target.Borders(xlEdgeTop).Color = vbBlack, "white borders turn black", log
     log = log & "ALL PRESET CHECKS PASSED" & vbCrLf
     GoTo Cleanup
 Failed:

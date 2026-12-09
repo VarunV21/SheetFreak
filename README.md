@@ -4,11 +4,7 @@ An Excel toolbox for people who are freaks in the sheets. Install once; use its 
 
 **[Download releases](https://github.com/VarunV21/SheetFreak/releases)** · **[Installation guide](INSTALL.md)** · [My website](https://varun-verma-portfolio.vercel.app/projects/sheetfreak/)
 
-This repository is the canonical source. **Version 2.2.0** is the current release, compiled and tested in Windows desktop Excel. It passed 115 native checks and eight offline checks; automatic loading after a fresh Excel startup was verified. Download the built release ZIP for installation.
-
-## Version 2.2 features
-
-Version 2.2 adds gray italic Notes, font-only blue/green/red, pale yellow fill-only, currency and comma presets with zero decimals, percentages with one decimal, and a 120% resize cap. The candidate passed 56 native preset/resize checks and eight offline checks. Currency 4 and resize WC/WA were checked through the ribbon. It is installed locally and user acceptance is complete. The final color and ribbon adjustments passed all 28 formatting checks, and the ribbon layout was checked in Excel. Currency uses dollars immediately beside the number, parentheses for negatives and $0 for zero. Formatting does not change stored values; color-only presets preserve other styles. Conditional formatting can still override the visible colors.
+**Version 2.3.0** adds inside borders and separate white and black border commands. Light header now uses LH. Auto resize and Resize all sheets fall back to 100% when a zoom above 100% would put populated cells outside the window.
 
 All keys below follow Alt, S:
 
@@ -16,8 +12,10 @@ All keys below follow Alt, S:
 | --- | --- |
 | Zero decimals | 0 |
 | Assumption | A |
-| Dark / light header | H / J |
+| Dark / light header | H / LH |
 | Notes | N |
+| Inside / inside horizontal / inside vertical | II / IH / IV |
+| White / black borders | LW / LB |
 | Blue / green / red font only | B / G / R |
 | Yellow highlight only | Y |
 | Currency / comma / percent | 4 / K / P |
@@ -29,7 +27,7 @@ All keys below follow Alt, S:
 
 ## Install
 
-1. Under **Releases → Assets**, download `SheetFreak-v2.2.0.zip`. Do not choose GitHub's **Source code (zip)**.
+1. Under **Releases → Assets**, download `SheetFreak-v2.3.0.zip`. Do not choose GitHub's **Source code (zip)**.
 2. Extract the ZIP into a permanent folder.
 3. In Excel: **File → Options → Add-ins → Manage: Excel Add-ins → Go → Browse**. Select `SheetFreak.xlam`, ensure **Sheetfreak is checked**, then click **OK**.
 4. Fully close and reopen Excel. Confirm the SheetFreak tab appears in a blank workbook.
@@ -44,16 +42,18 @@ Press ribbon keys one after another, starting with Alt. SheetFreak uses ribbon k
 | --- | --- | --- |
 | Zero decimals | 0 | Hide decimal places while preserving supported number styles and stored precision. |
 | Assumption | A | Blue text and pale yellow fill for editable model inputs. |
-| Dark / light header | H / J | Dark gray fill, bold white text, no borders. |
+| Dark / light header | H / LH | Bold white text on dark gray or bold black text on light gray. Clears existing borders. |
+| Inside borders | II / IH / IV | Add thin black dividers in both directions, horizontally, or vertically. Preserves outer borders. |
+| White / black borders | LW / LB | Recolor existing borders without adding new lines. |
 | Copy exact | C | Copy formulas into a private session buffer. |
 | Paste exact | V | Paste formulas without shifting references. Does not copy formatting. |
 | Fill and freeze | F | Choose a last-row column, confirm, fill/calculate formulas, then freeze lower rows as black-text values. Seed formulas remain purple; affected columns AutoFit. |
 | Auto resize | WC | Current worksheet: A1, gridlines off, fit populated columns with a margin, 70–120% zoom. |
 | Resize all sheets | WA | Same view adjustment on all visible worksheets in this workbook; return to the original tab. |
 
-Auto resize reserves roughly 10% horizontal space on the right when the 70% minimum permits. Very wide sheets can still extend beyond the window at that minimum. Empty sheets use 100%. Hidden / very hidden sheets and chart sheets are skipped; a chart tab can still be the original tab returned to. View changes apply to the current workbook window. Column widths, freeze panes and content are unchanged. Both view commands reject grouped tabs. Save your workbook normally to retain view changes after closing it.
+Auto resize reserves roughly 10% horizontal space on the right when the 70% minimum permits. Very wide sheets can still extend beyond the window at that minimum. Empty sheets use 100%. Above 100%, the resize checks the window from A1 and falls back to 100% if populated cells would reach its edge or split panes prevent the fit check. It does not change how text fits inside a cell. Hidden / very hidden sheets and chart sheets are skipped; a chart tab can still be the original tab returned to. View changes apply to the current workbook window. Column widths, freeze panes and content are unchanged. Both view commands reject grouped tabs. Save your workbook normally to retain view changes after closing it.
 
-## Share Excel (2.1 preview)
+## Share Excel
 
 Press **Alt, S, S** to write a closed snapshot of the whole workbook, including unsaved edits, then reveal it in File Explorer. The filename adds `_vS` before the extension, for example `Budget_vS.xlsx`. Drag that file into your chat, or use the chat's upload button. Outlook is not required and nothing is uploaded automatically. The original stays open, keeps its name and unsaved status, and is not saved by this command.
 
@@ -74,6 +74,5 @@ Each invocation creates a separate copy under `%TEMP%\SheetFreak\Share`. Copies 
 
 MIT. See [LICENSE](LICENSE).
 
-The 2.2 test branch includes borderless dark headers (H) and light gray (#F2F2F2) headers with bold black text (J). Both styles remove existing cell borders. Currency 0 dp uses the built-in dollar icon; its number format remains currency.
 
 The Format group is ordered in two columns: Zero decimals / Notes, Assumption / Yellow highlight, Header / Light header. The light header matches RGB(242,242,242) (#F2F2F2); the green font preset uses darker RGB(0,97,0) (#006100).

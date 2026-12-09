@@ -2,9 +2,9 @@
 
 ## Current status
 
-Version 2.2.0 passed local user acceptance and release validation on November 24, 2026: 45 engine, 14 Share Excel, 12 zoom, 16 workbook-view and 28 preset checks (115 total), plus eight offline checks. Automatic loading after a fresh Excel startup was verified. The release binary matches the installed, compiled candidate byte for byte; its ribbon matches this checkout and contains no test modules.
+Version 2.3.0 passed 129 native checks in Windows desktop Excel: 45 engine, 14 Share Excel, 15 zoom, 17 workbook-view and 38 preset checks. Eight offline checks also passed. The new ribbon was checked with keyboard KeyTips and a fresh Excel startup on the acceptance build. The release build changes the version label and retains the same feature code.
 
-The engine and Share Excel source checks ran in an isolated host containing the production source. Share success paths also ran against the installed add-in; its deliberate error-path check was rerun within the host to avoid the VBA debugger stopping at the cross-project Application.Run boundary. View and preset checks ran against the installed add-in. Test files and reports remain local, outside the release ZIP. The unchanged optional installer was reviewed but its full installer/rollback matrix was not rerun for 2.2.0. Manual installation at the existing registered path and startup loading were verified; this does not establish compatibility with every Office configuration or every workbook file format.
+The engine and Share Excel suites ran in an isolated host using the production source. For Share Excel, use a report path in a local temporary folder so OneDrive AutoSave cannot save the fixture during the test. View and preset checks ran against the packaged add-in. The optional installer and its rollback matrix were not rerun for 2.3.0.
 
 Version 2.0.0 was compiled from this source and passed 45 engine, 12 zoom and 16 workbook-view native Excel checks. Ribbon Fill and Freeze, cancel behavior, colors, Alt S, and persistent loading after restart were also checked. The installer upgrade required the checkbox step documented in INSTALL.md. These checks do not establish compatibility with every Office configuration. Offline checks do not establish that Excel has compiled, loaded or tested the new VBA. The existing local 0.2.1 binary must not be relabeled or packaged as 2.0.0.
 
@@ -46,8 +46,8 @@ python tools/release.py build/SheetFreak.xlam --reports build/reports --confirm-
 
 Place this build's five native reports in `build/reports/` with the filenames above. The release helper requires passing report markers and records source and binary hashes. This is a human validation gate, not automatic proof that VBA matches the source: the maintainer must verify the candidate was built from this checkout and complete the manual checks before passing the flag.
 
-The helper creates `dist/SheetFreak-v2.2.0.zip`, containing the add-in, optional installer, checksum, installation guide, license and version. No user workbooks or machine-specific installation notes are included.
+The helper creates `dist/SheetFreak-v2.3.0.zip`, containing the add-in, optional installer, checksum, installation guide, license and version. No user workbooks or machine-specific installation notes are included.
 
 After user testing, merge the reviewed change, tag the exact tested commit and publish the ZIP as a GitHub Release asset. Keep draft changes unreleased until native validation and user acceptance pass. Users should download that asset, not GitHub's source-code ZIP.
 
-The requested tab key tip is S. Verify Alt, S, S invokes Share Excel. During native testing verify Alt, S opens SheetFreak and H/J and WC/WA dispatch the correct tools. If Excel reassigns S because of a conflict, retain the known SF fallback and update all public instructions and Help to match before release. F is reserved for File. Confirm Ctrl+Alt+V still opens native Paste Special after a clean restart.
+The requested tab key tip is S. Verify Alt, S, S invokes Share Excel. During native testing verify Alt, S opens SheetFreak and H/LH, LW/LB, and WC/WA dispatch the correct tools. If Excel reassigns S because of a conflict, retain the known SF fallback and update all public instructions and Help to match before release. F is reserved for File. Confirm Ctrl+Alt+V still opens native Paste Special after a clean restart.

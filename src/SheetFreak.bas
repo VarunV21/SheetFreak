@@ -1,7 +1,7 @@
 Attribute VB_Name = "SheetFreak"
 Option Explicit
 
-' SheetFreak 2.2.0 | Windows desktop Excel | MIT license.
+' SheetFreak 2.3.0 | Windows desktop Excel | MIT license.
 Private mCopied As Variant
 Private mCopyRows As Long, mCopyCols As Long
 Private mHasCopy As Boolean
@@ -140,6 +140,72 @@ Private Sub ApplyHeader(ByVal light As Boolean)
 Failed:
     Fail Err.Description
 End Sub
+
+Public Sub SF_InsideBorders(Optional control As Variant)
+    ApplyInsideBorders True, True
+End Sub
+
+Public Sub SF_InsideHorizontal(Optional control As Variant)
+    ApplyInsideBorders True, False
+End Sub
+
+Public Sub SF_InsideVertical(Optional control As Variant)
+    ApplyInsideBorders False, True
+End Sub
+
+Private Sub ApplyInsideBorders(ByVal horizontal As Boolean, ByVal vertical As Boolean)
+    Dim target As Range
+    On Error GoTo Failed
+    Set target = BorderSelection()
+    If horizontal And target.Rows.Count > 1 Then SetInsideBorder target.Borders(xlInsideHorizontal)
+    If vertical And target.Columns.Count > 1 Then SetInsideBorder target.Borders(xlInsideVertical)
+    Exit Sub
+Failed:
+    Fail Err.Description
+End Sub
+
+Private Function BorderSelection() As Range
+    Dim target As Range
+    Set target = SelectedCells()
+    If target.Areas.Count <> 1 Then Err.Raise 5, , "Select one rectangular range for borders."
+    Writable target: SmallSelection target, MAX_FORMAT_CELLS
+    NoMerged target
+    Set BorderSelection = target
+End Function
+
+Private Sub SetInsideBorder(ByVal edge As Border)
+    With edge
+        .LineStyle = xlContinuous
+        .Weight = xlThin
+        .Color = vbBlack
+    End With
+End Sub
+
+Public Sub SF_WhiteBorders(Optional control As Variant)
+    RecolorBorders vbWhite
+End Sub
+
+Public Sub SF_BlackBorders(Optional control As Variant)
+    RecolorBorders vbBlack
+End Sub
+
+Private Sub RecolorBorders(ByVal color As Long)
+    Dim target As Range, cell As Range, edge As Border, i As Long
+    On Error GoTo Failed
+    Set target = BorderSelection()
+    For Each cell In target.Cells
+        For i = xlDiagonalDown To xlEdgeRight
+            Set edge = cell.Borders(i)
+            If edge.LineStyle <> xlNone Then
+                If edge.Color <> color Then edge.Color = color
+            End If
+        Next i
+    Next cell
+    Exit Sub
+Failed:
+    Fail Err.Description
+End Sub
+
 
 ' Strips quoted/escaped literals and bracket tokens for format classification.
 Private Function FormatTokens(ByVal code As String) As String
@@ -319,7 +385,7 @@ End Sub
 
 ' View settings apply to the active workbook window. Hidden sheets stay hidden.
 Private Function ResizeOneSheet(ByVal sheet As Worksheet) As String
-    Dim lastCell As Range, fitRange As Range, zoom As Long
+    Dim lastCell As Range, lastRowCell As Range, fitRange As Range, zoom As Long
     On Error GoTo Failed
     sheet.Activate
     ActiveWindow.DisplayGridlines = False
@@ -335,12 +401,28 @@ Private Function ResizeOneSheet(ByVal sheet As Worksheet) As String
         If zoom < 70 Then zoom = 70
         If zoom > 120 Then zoom = 120
         ActiveWindow.Zoom = zoom
+        If zoom > 100 Then
+            Set lastRowCell = sheet.Cells.Find(What:="*", After:=sheet.Cells(1, 1), LookIn:=xlFormulas, LookAt:=xlPart, SearchOrder:=xlByRows, SearchDirection:=xlPrevious, MatchCase:=False, SearchFormat:=False)
+            Application.Goto sheet.Range("A1"), True
+            If Not ContentFitsInView(ActiveWindow, lastRowCell.Row, lastCell.Column) Then ActiveWindow.Zoom = 100
+        End If
     End If
     Application.Goto sheet.Range("A1"), True
     Exit Function
 Failed:
     ResizeOneSheet = sheet.Name & ": " & Err.Description
 End Function
+
+' VisibleRange includes partially visible cells. Leave the last visible
+' row and column as a buffer. Use 100% when split panes prevent this check.
+Private Function ContentFitsInView(ByVal view As Window, ByVal lastRow As Long, ByVal lastColumn As Long) As Boolean
+    Dim visible As Range
+    If view.Panes.Count <> 1 Then Exit Function
+    Set visible = view.VisibleRange
+    ContentFitsInView = visible.Row = 1 And visible.Column = 1 And _
+        lastRow < visible.Rows.Count And lastColumn < visible.Columns.Count
+End Function
+
 
 Public Sub SF_ResizeAll(Optional control As Variant)
     Dim book As Workbook, originalSheet As Object, sheet As Worksheet
@@ -497,20 +579,22 @@ RestoreState:
 End Sub
 
 Public Sub SF_Help(Optional control As Variant)
-    MsgBox "SheetFreak 2.2.0" & vbCrLf & vbCrLf & _
+    MsgBox "SheetFreak 2.3.0" & vbCrLf & vbCrLf & _
         "Press Alt, S to open SheetFreak, then:" & vbCrLf & _
         "0  Zero decimals (preserves number style)" & vbCrLf & _
         "A  Assumption format" & vbCrLf & _
-        "H / J  Dark / light header (no borders)" & vbCrLf & _
+        "H / LH  Dark / light header (no borders)" & vbCrLf & _
         "N  Notes (gray italics); Y  Yellow highlight only" & vbCrLf & _
         "B / G / R  Blue / green / red font only" & vbCrLf & _
         "4 / K / P  Currency / comma (0 decimals) / percent (1 decimal)" & vbCrLf & _
+        "II / IH / IV  Inside / horizontal / vertical borders" & vbCrLf & _
+        "LW / LB  Recolor existing borders white / black" & vbCrLf & _
         "C / V  Copy / paste exact formulas" & vbCrLf & _
         "F  Fill and freeze (confirmation required)" & vbCrLf & _
         "WC  Auto resize current sheet" & vbCrLf & _
         "WA  Auto resize all visible worksheets" & vbCrLf & _
         "S  Share Excel: snapshot to drag from Explorer into a chat" & vbCrLf & vbCrLf & _
-        "Resize: A1, right margin, 70-120% zoom, gridlines off." & vbCrLf & _
+        "Resize: A1, gridlines off, 70-120%; caps at 100% when content would be cut off." & vbCrLf & _
         "Fill and freeze: select one row of formulas, then choose a last-row column." & vbCrLf & _
         "No recovery workbook is created. Save your work before fill and freeze." & vbCrLf & _
         "No Ctrl+Alt shortcuts are registered. Excel may reassign ribbon key tips." & vbCrLf & _

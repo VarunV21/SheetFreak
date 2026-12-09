@@ -7,7 +7,14 @@
       <button id="sfHeader" label="Header" size="normal" keytip="H" imageMso="BordersAll" onAction="SF_Header" screentip="Header format" supertip="Dark gray fill and bold white text. Clears existing borders."/>
       <button id="sfNotes" label="Notes" keytip="N" imageMso="Italic" onAction="SF_Notes" supertip="Apply gray italic text. Other formatting and contents stay unchanged."/>
       <button id="sfYellow" label="Yellow highlight" keytip="Y" imageMso="TextHighlightColorPicker" onAction="SF_YellowFill" supertip="Pale yellow fill only, matching Assumption. Keeps the existing font color."/>
-      <button id="sfLightHeader" label="Light header" keytip="J" imageMso="BordersAll" onAction="SF_LightHeader" supertip="Light gray fill and bold black text. Clears existing borders."/>
+      <button id="sfLightHeader" label="Light header" keytip="LH" imageMso="BordersAll" onAction="SF_LightHeader" supertip="Light gray fill and bold black text. Clears existing borders."/>
+    </group>
+    <group id="sfBorders" label="Borders">
+      <button id="sfInside" label="Inside borders" size="normal" keytip="II" imageMso="BordersInside" onAction="SF_InsideBorders" supertip="Add thin black lines between rows and columns in the selection."/>
+      <button id="sfInsideHorizontal" label="Inside horizontal" size="normal" keytip="IH" imageMso="BordersInsideHorizontal" onAction="SF_InsideHorizontal" supertip="Add thin black lines between rows in the selection."/>
+      <button id="sfInsideVertical" label="Inside vertical" size="normal" keytip="IV" imageMso="BordersInsideVertical" onAction="SF_InsideVertical" supertip="Add thin black lines between columns in the selection."/>
+      <button id="sfWhiteBorders" label="White borders" size="normal" keytip="LW" onAction="SF_WhiteBorders" supertip="Recolor the existing borders in the selection white."/>
+      <button id="sfBlackBorders" label="Black borders" size="normal" keytip="LB" onAction="SF_BlackBorders" supertip="Recolor the existing borders in the selection black."/>
     </group>
     <group id="sfColors" label="Colors">
         <button id="sfBlue" label="Blue font" keytip="B" onAction="SF_BlueFont" supertip="Blue font only; preserves fill and other font properties."/>
@@ -25,7 +32,7 @@
       <button id="sfFill" label="Fill and freeze" size="normal" keytip="F" imageMso="FillDown" onAction="SF_FillFreeze" screentip="Fill and freeze" supertip="Select a row of formulas, choose a last-row reference column, and confirm. Calculates all formulas, then freezes lower rows as values. Keeps seed formulas purple; applies black text to lower values and AutoFit. Does not create a backup workbook."/>
     </group>
     <group id="sfView" label="View">
-      <button id="sfHome" label="Auto resize" size="normal" keytip="WC" imageMso="ZoomToSelection" onAction="SF_Home" screentip="Auto resize" supertip="Return to A1, hide gridlines and fit populated columns with a right margin at 70-120% zoom. Very wide sheets may hit the 70% minimum. Column widths and freeze panes stay unchanged."/>
+      <button id="sfHome" label="Auto resize" size="normal" keytip="WC" imageMso="ZoomToSelection" onAction="SF_Home" screentip="Auto resize" supertip="Return to A1, hide gridlines and fit populated columns with a right margin at 70-120% zoom. Zoom stays at 100% or less when populated cells would be cut off. Very wide sheets may hit the 70% minimum. Column widths and freeze panes stay unchanged."/>
       <button id="sfResizeAll" label="Resize all sheets" size="normal" keytip="WA" imageMso="ZoomToSelection" onAction="SF_ResizeAll" screentip="Auto resize workbook" supertip="Auto resize every visible worksheet in this workbook, hide gridlines and return to the original tab. Hidden sheets and chart sheets are left alone. Applies to the current workbook window."/>
     </group>
     <group id="sfShareGroup" label="Share">

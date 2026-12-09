@@ -15,7 +15,7 @@ Public Sub RunWorkbookViewChecks(ByVal reportPath As String)
     oldEvents = Application.EnableEvents: oldScreen = Application.ScreenUpdating
     Set book = Workbooks.Add(xlWBATWorksheet)
     Set first = book.Worksheets(1): first.Name = "Compact"
-    first.Range("J17").Value2 = 5233
+    first.Range("J500").Value2 = 5233
     first.Columns("A:J").ColumnWidth = 5
     Set second = book.Worksheets.Add(After:=first): second.Name = "Wide"
     second.Range("AZ17").Value2 = 42
@@ -45,8 +45,11 @@ Public Sub RunWorkbookViewChecks(ByVal reportPath As String)
         Check ActiveWindow.Zoom >= 70 And ActiveWindow.Zoom <= 120, sheet.Name & " zoom bounds", log
     Next sheet
     Check ActiveWindow.Zoom = expected, "wide sheet applies margin or readability floor", log
+    first.Activate
+    Check ActiveWindow.Zoom = 100, "resize all caps tall compact sheet at 100%", log
+    second.Activate
     Check second.Columns("A:AZ").Width = width, "wide column widths preserved", log
-    Check first.Range("J17").Value2 = 5233 And second.Range("AZ17").Value2 = 42, "contents preserved", log
+    Check first.Range("J500").Value2 = 5233 And second.Range("AZ17").Value2 = 42, "contents preserved", log
     Check hidden.Visible = xlSheetHidden And veryHidden.Visible = xlSheetVeryHidden, "hidden states preserved", log
     hidden.Visible = xlSheetVisible: hidden.Activate
     Check ActiveWindow.Zoom = 88 And ActiveWindow.DisplayGridlines, "hidden view untouched", log
